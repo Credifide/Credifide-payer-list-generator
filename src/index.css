@@ -1,0 +1,57 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-serif: "Georgia", serif;
+  
+  --color-ink: #0F172A;
+  --color-paper: #F8FAFC;
+  --color-accent: #2563EB;
+  --color-soft-gray: #E2E8F0;
+  --color-text-muted: #64748B;
+}
+
+@layer base {
+  body {
+    @apply font-sans antialiased bg-paper text-ink overflow-hidden;
+  }
+}
+
+.sidebar-gradient {
+  background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%);
+}
+
+.step-dot {
+  @apply flex-1 h-1 bg-soft-gray rounded-full transition-all duration-300;
+}
+
+.step-dot-active {
+  @apply bg-accent;
+}
+
+.input-artistic {
+  @apply px-4 py-3.5 border border-soft-gray rounded-lg text-[15px] transition-all outline-none bg-white focus:border-accent;
+}
+
+.label-artistic {
+  @apply text-[11px] uppercase font-bold tracking-widest text-text-muted mb-2 block;
+}
+
+.btn-artistic-primary {
+  @apply bg-accent text-white px-8 py-4 rounded-lg font-bold text-[15px] transition-all hover:shadow-lg hover:shadow-accent/20 active:scale-[0.98] disabled:opacity-50 flex items-center gap-3;
+}
+
+.btn-artistic-back {
+  @apply text-[14px] font-bold text-text-muted hover:text-ink transition-colors flex items-center gap-2;
+}
+
+.logo-artistic {
+  @apply font-black text-2xl tracking-tighter flex items-center gap-2;
+}
+
+.logo-icon-artistic {
+  @apply w-6 h-6 bg-accent rounded;
+}
+

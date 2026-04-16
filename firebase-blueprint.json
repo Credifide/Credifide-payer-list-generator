@@ -1,0 +1,44 @@
+{
+  "entities": {
+    "Lead": {
+      "title": "Lead",
+      "description": "Provider submission details for payer matching.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "description": "Full name of the doctor" },
+        "email": { "type": "string", "format": "email", "description": "Professional email address" },
+        "phone": { "type": "string", "description": "Contact phone number" },
+        "practiceName": { "type": "string", "description": "Practice or clinic name" },
+        "specialty": { "type": "string", "description": "Medical specialty" },
+        "subSpecialty": { "type": "string", "description": "Optional sub-specialty" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "city": { "type": "string" },
+            "state": { "type": "string" },
+            "zip": { "type": "string" }
+          }
+        },
+        "practiceType": { "type": "string", "enum": ["solo", "group", "hospital-based", "telehealth"] },
+        "yearsExperience": { "type": "integer" },
+        "providerCount": { "type": "integer" },
+        "monthlyPatientVolume": { "type": "integer" },
+        "currentInsurance": { "type": "array", "items": { "type": "string" } },
+        "statesOperate": { "type": "array", "items": { "type": "string" } },
+        "telehealthServices": { "type": "boolean" },
+        "medicareMedicaidPreference": { "type": "string", "enum": ["medicare", "medicaid", "both", "none"] },
+        "specificPayerPreferences": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "reportSent": { "type": "boolean" },
+        "matches": { "type": "array", "items": { "type": "object" } }
+      },
+      "required": ["fullName", "email", "practiceName", "specialty"]
+    }
+  },
+  "firestore": {
+    "/leads/{leadId}": {
+      "schema": "Lead",
+      "description": "Collection of provider submissions and matches."
+    }
+  }
+}

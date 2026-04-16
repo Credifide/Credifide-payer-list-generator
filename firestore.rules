@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: leads
+    // Fields:
+    //   - fullName: string
+    //   - email: string (PII)
+    //   - phone: string (PII)
+    //   - practiceName: string
+    //   - specialty: string
+    //   - matches: list of maps
+    //   - createdAt: timestamp string
+    //   - reportSent: boolean
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "shubham@credifide.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidLead(data) {
+      return data.fullName is string && data.fullName.size() > 0 && data.fullName.size() < 100 &&
+             data.email is string && data.email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$") &&
+             data.practiceName is string && data.practiceName.size() > 0 &&
+             data.specialty is string;
+    }
+
+    match /leads/{leadId} {
+      // Anyone can create a lead (public form)
+      allow create: if isValidLead(request.resource.data);
+      
+      // Only admin can read/list leads (contains PII)
+      allow read: if isAdmin();
+      
+      // Lead owner can potentially read if we tracked UID, but here it's a public lead generation form.
+      // We protect the PII by only allowing admins to see the collection.
+    }
+    
+    match /users/{userId} {
+      allow read, write: if request.auth.uid == userId || isAdmin();
+    }
+  }
+}
