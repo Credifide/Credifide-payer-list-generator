@@ -13,28 +13,28 @@ export async function generatePayerReport(lead: Lead, matches: Payer[]): Promise
     doc.on('error', reject);
 
     // Header
-    doc.fontSize(24).font('Helvetica-Bold').fillColor('#0F172A').text('CREDIFIDE', { align: 'left' });
-    doc.fontSize(10).font('Helvetica').fillColor('#64748B').text('Healthcare Credentialing & RCM Experts', { align: 'left' });
+    doc.fontSize(24).font('Helvetica-Bold').fillColor('#11342f').text('CREDIFIDE', { align: 'left' });
+    doc.fontSize(10).font('Helvetica').fillColor('#5e7a75').text('Healthcare Credentialing & RCM Experts', { align: 'left' });
     doc.moveDown(2);
 
     // Title
-    doc.fontSize(28).fillColor('#0F172A').font('Helvetica-Bold').text('Payer Match Strategy Report');
-    doc.fontSize(10).font('Helvetica').fillColor('#64748B').text(`Generated on ${new Date().toLocaleDateString()} for ${lead.fullName}`);
+    doc.fontSize(28).fillColor('#11342f').font('Helvetica-Bold').text('Payer Match Strategy Report');
+    doc.fontSize(10).font('Helvetica').fillColor('#5e7a75').text(`Generated on ${new Date().toLocaleDateString()} for ${lead.fullName}`);
     doc.moveDown(1.5);
 
     // Section: Practice Profile
-    doc.fontSize(16).fillColor('#0F172A').font('Helvetica-Bold').text('Practice Profile Details');
-    doc.rect(50, doc.y + 5, 500, 1).fill('#E2E8F0');
+    doc.fontSize(16).fillColor('#11342f').font('Helvetica-Bold').text('Practice Profile Details');
+    doc.rect(50, doc.y + 5, 500, 1).fill('#f0f7e9');
     doc.moveDown(1);
     
     const col1 = 65;
     const col2 = 300;
-    doc.fontSize(10).font('Helvetica-Bold').fillColor('#0F172A');
+    doc.fontSize(10).font('Helvetica-Bold').fillColor('#11342f');
     
     // Grid-like layout for details
     const renderRow = (label: string, value: string | number | boolean, y: number, col: number) => {
-      doc.font('Helvetica-Bold').fillColor('#64748B').text(label, col, y);
-      doc.font('Helvetica').fillColor('#0F172A').text(String(value), col + 80, y);
+      doc.font('Helvetica-Bold').fillColor('#5e7a75').text(label, col, y);
+      doc.font('Helvetica').fillColor('#11342f').text(String(value), col + 80, y);
     };
 
     let detailsY = doc.y;
@@ -61,36 +61,36 @@ export async function generatePayerReport(lead: Lead, matches: Payer[]): Promise
     
     if (lead.currentInsurance) {
       detailsY += 20;
-      doc.font('Helvetica-Bold').fillColor('#64748B').text('Current Insurance:', col1, detailsY);
-      doc.font('Helvetica').fillColor('#0F172A').text(lead.currentInsurance, col1 + 100, detailsY);
+      doc.font('Helvetica-Bold').fillColor('#5e7a75').text('Current Insurance:', col1, detailsY);
+      doc.font('Helvetica').fillColor('#11342f').text(lead.currentInsurance, col1 + 100, detailsY);
     }
     
     if (lead.specificPayerPreferences) {
       detailsY += 20;
-      doc.font('Helvetica-Bold').fillColor('#64748B').text('Payer Preferences:', col1, detailsY);
-      doc.font('Helvetica').fillColor('#0F172A').text(lead.specificPayerPreferences, col1 + 100, detailsY, { width: 350 });
+      doc.font('Helvetica-Bold').fillColor('#5e7a75').text('Payer Preferences:', col1, detailsY);
+      doc.font('Helvetica').fillColor('#11342f').text(lead.specificPayerPreferences, col1 + 100, detailsY, { width: 350 });
       detailsY = doc.y;
     }
 
     doc.y = detailsY + 30;
 
     // Top Matches
-    doc.fontSize(16).fillColor('#0F172A').font('Helvetica-Bold').text('Top Recommended Insurance Payers');
-    doc.rect(50, doc.y + 5, 500, 1).fill('#E2E8F0');
+    doc.fontSize(16).fillColor('#11342f').font('Helvetica-Bold').text('Top Recommended Insurance Payers');
+    doc.rect(50, doc.y + 5, 500, 1).fill('#f0f7e9');
     doc.moveDown(1);
 
     matches.forEach((payer, index) => {
       if (doc.y > 650) doc.addPage();
       
       const currentY = doc.y;
-      doc.rect(50, currentY, 500, 100).fill('#F8FAFC');
-      doc.rect(50, currentY, 4, 100).fill('#2563EB'); // Border accent
+      doc.rect(50, currentY, 500, 100).fill('#FFFFFF');
+      doc.rect(50, currentY, 4, 100).fill('#a1cd6e'); // Border accent (Lime)
       
-      doc.fillColor('#0F172A').fontSize(12).font('Helvetica-Bold').text(`${index + 1}. ${payer.name}`, 70, currentY + 15);
-      doc.fillColor('#2563EB').fontSize(11).text(`${payer.matchScore}% Match`, 440, currentY + 15);
+      doc.fillColor('#11342f').fontSize(12).font('Helvetica-Bold').text(`${index + 1}. ${payer.name}`, 70, currentY + 15);
+      doc.fillColor('#a1cd6e').fontSize(11).text(`${payer.matchScore}% Match`, 440, currentY + 15);
       
-      doc.fillColor('#0F172A').fontSize(10).font('Helvetica-Bold').text('Why this match:', 70, currentY + 35);
-      doc.fillColor('#64748B').fontSize(10).font('Helvetica').text(payer.reasoning, 70, currentY + 50, { width: 440 });
+      doc.fillColor('#11342f').fontSize(10).font('Helvetica-Bold').text('Why this match:', 70, currentY + 35);
+      doc.fillColor('#5e7a75').fontSize(10).font('Helvetica').text(payer.reasoning, 70, currentY + 50, { width: 440 });
       
       doc.moveDown(5);
     });
@@ -98,11 +98,11 @@ export async function generatePayerReport(lead: Lead, matches: Payer[]): Promise
     // Strategy
     if (doc.y > 600) doc.addPage();
     doc.moveDown(2);
-    doc.fontSize(16).fillColor('#0F172A').font('Helvetica-Bold').text('Your Path to Enrollment');
-    doc.rect(50, doc.y + 5, 500, 1).fill('#E2E8F0');
+    doc.fontSize(16).fillColor('#11342f').font('Helvetica-Bold').text('Your Path to Enrollment');
+    doc.rect(50, doc.y + 5, 500, 1).fill('#f0f7e9');
     doc.moveDown(1);
     
-    doc.fontSize(10).font('Helvetica').fillColor('#0F172A');
+    doc.fontSize(10).font('Helvetica').fillColor('#11342f');
     doc.text('1. Secure CAQH login and begin data attestation.');
     doc.text('2. Review reimbursement rates for the states you selected: ' + lead.statesOperate);
     doc.text('3. Initiate contract negotiation for ' + matches[0].name + ' prioritizing high match points.');
@@ -111,12 +111,12 @@ export async function generatePayerReport(lead: Lead, matches: Payer[]): Promise
 
     // CTA
     const ctaY = doc.y;
-    doc.rect(50, ctaY, 500, 60).fill('#2563EB');
+    doc.rect(50, ctaY, 500, 60).fill('#a1cd6e'); // Lime Accent
     doc.fillColor('#FFFFFF').fontSize(14).font('Helvetica-Bold').text('Book Your Credentialing Strategy Call', 65, ctaY + 15, { align: 'center' });
     doc.fontSize(10).font('Helvetica').text('Visit credifide.com/get-started to accelerate your practice revenue.', { align: 'center' });
 
     // Footer
-    doc.fontSize(8).fillColor('#64748B').text('© 2026 Credifide Health Solutions. Confidentially generated for the recipient. All rights reserved.', 50, 780, { align: 'center' });
+    doc.fontSize(8).fillColor('#5e7a75').text('© 2026 Credifide Health Solutions. Confidentially generated for the recipient. All rights reserved.', 50, 780, { align: 'center' });
 
     doc.end();
   });

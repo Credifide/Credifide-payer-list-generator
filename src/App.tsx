@@ -138,15 +138,20 @@ export default function App() {
   return (
     <div className="flex flex-col lg:flex-row h-screen w-full selection:bg-accent/20">
       {/* Sidebar */}
-      <aside className="w-full lg:w-[400px] sidebar-gradient text-white p-8 lg:p-12 flex flex-col justify-between border-b lg:border-r border-white/10 flex-shrink-0">
+      <aside className="w-full lg:w-[400px] sidebar-main text-white p-8 lg:p-12 flex flex-col justify-between border-b lg:border-r border-white/10 flex-shrink-0">
         <div className="space-y-8 lg:space-y-12">
-          <div className="logo-artistic cursor-pointer" onClick={() => { setStep(0); setShowAdmin(false); setSubmitted(false); }}>
-            <div className="logo-icon-artistic" />
-            <span>Credifide</span>
+          <div className="flex items-center cursor-pointer group select-none" onClick={() => { setStep(0); setShowAdmin(false); setSubmitted(false); }}>
+            <div className="font-display font-extrabold text-3xl tracking-tight flex items-center">
+              <span className="text-white">Credi</span>
+              <div className="bg-accent text-ink px-1.5 py-0.5 rounded-lg ml-1 flex items-center justify-center">
+                <span className="text-white">fide</span>
+              </div>
+              <span className="text-accent ml-0.5">.</span>
+            </div>
           </div>
           
           <div className={cn("space-y-6 transition-all duration-500", step === 0 ? "opacity-100 translate-y-0" : "opacity-40 -translate-y-4")}>
-            <h1 className="font-serif italic text-[36px] lg:text-[48px] leading-[1.1] tracking-tight">
+            <h1 className="font-display font-extrabold text-[36px] lg:text-[48px] leading-[1.1] tracking-tight">
               {step === 0 ? "Find the payers that pay your practice back." : "Your Payer Match journey starts here."}
             </h1>
             <p className="text-text-muted text-[15px] lg:text-[17px] leading-relaxed">
@@ -198,7 +203,7 @@ export default function App() {
                   )}
 
                   <div className="mb-10">
-                    <h2 className="text-[28px] lg:text-[32px] font-bold tracking-tight mb-2">{stepTitles[step]}</h2>
+                    <h2 className="text-[28px] lg:text-[32px] font-display font-bold tracking-tight mb-2">{stepTitles[step]}</h2>
                     <p className="text-text-muted text-[15px] lg:text-[16px]">{stepSubtitles[step]}</p>
                   </div>
 
@@ -337,13 +342,18 @@ const Hero: React.FC<{ onStart: () => void }> = ({ onStart }) => {
       animate={{ opacity: 1, y: 0 }}
       className="space-y-12"
     >
-      <div className="lg:hidden logo-artistic mb-8">
-        <div className="logo-icon-artistic" />
-        <span>Credifide</span>
+      <div className="lg:hidden flex items-center mb-8 cursor-pointer group select-none" onClick={() => window.location.reload()}>
+        <div className="font-display font-extrabold text-3xl tracking-tight flex items-center">
+          <span className="text-ink">Credi</span>
+          <div className="bg-accent text-white px-1.5 py-0.5 rounded-lg ml-1 flex items-center justify-center">
+            <span>fide</span>
+          </div>
+          <span className="text-ink ml-0.5">.</span>
+        </div>
       </div>
 
       <div className="space-y-6">
-        <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif italic leading-[1.1] tracking-tight">
+        <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-extrabold leading-[1.1] tracking-tighter">
           Find the payers that <br />
           <span className="text-accent">pay your practice back.</span>
         </h2>
