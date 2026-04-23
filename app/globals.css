@@ -1,56 +1,66 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Georgia", serif;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --font-sans: "Inter", sans-serif;
   
-  --color-ink: #11342f;
-  --color-paper: #FFFFFF;
   --color-accent: #a1cd6e;
-  --color-soft-gray: #f0f7e9;
+  --color-accent-dark: #8bb35a;
+  --color-ink: #11342f;
+  --color-paper: #fafdf8;
+  --color-soft-gray: #e6ede2;
   --color-text-muted: #5e7a75;
 }
 
 @layer base {
   body {
-    @apply font-sans antialiased bg-paper text-ink;
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/70 backdrop-blur-md border border-white/20 shadow-xl;
+  }
+
+  .btn-premium-primary {
+    @apply relative overflow-hidden px-8 py-4 rounded-xl font-bold transition-all duration-300 flex items-center justify-center gap-2 bg-accent text-ink hover:bg-accent-dark hover:scale-[1.03] active:scale-[0.98] shadow-[0_20px_50px_rgba(17,52,47,0.08)];
+  }
+
+  .btn-premium-secondary {
+    @apply relative overflow-hidden px-8 py-4 rounded-xl font-bold transition-all duration-300 flex items-center justify-center gap-2 bg-white border border-soft-gray text-text-muted hover:text-ink hover:border-accent hover:shadow-sm;
+  }
+
+  .input-premium {
+    @apply w-full px-5 py-4 bg-white border border-soft-gray rounded-xl focus:ring-2 focus:ring-accent/20 focus:border-accent transition-all outline-hidden text-[15px] font-medium;
+  }
+
+  .label-premium {
+    @apply block text-[12px] uppercase font-black tracking-widest text-text-muted mb-2 px-1;
+  }
+
+  .step-indicator {
+    @apply h-1.5 flex-1 rounded-full bg-soft-gray transition-all duration-500 overflow-hidden relative;
+  }
+
+  .step-indicator-active {
+    @apply bg-accent;
+  }
+
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-linear-to-r from-ink to-accent-dark font-display font-black;
   }
 }
 
 .sidebar-main {
-  @apply bg-ink;
+  background: linear-gradient(135deg, #11342f 0%, #1a4a43 100%);
 }
 
-.step-dot {
-  @apply flex-1 h-1 bg-soft-gray rounded-full transition-all duration-300;
+.animate-pulse-subtle {
+  animation: pulse-subtle 3s infinite ease-in-out;
 }
 
-.step-dot-active {
-  @apply bg-accent;
-}
-
-.input-artistic {
-  @apply px-4 py-3.5 border border-soft-gray rounded-lg text-[15px] transition-all outline-none bg-white focus:border-accent;
-}
-
-.label-artistic {
-  @apply text-[11px] uppercase font-bold tracking-widest text-text-muted mb-2 block;
-}
-
-.btn-artistic-primary {
-  @apply bg-accent text-white px-8 py-4 rounded-lg font-bold text-[15px] transition-all hover:shadow-lg hover:shadow-accent/20 active:scale-[0.98] disabled:opacity-50 flex items-center gap-3;
-}
-
-.btn-artistic-back {
-  @apply text-[14px] font-bold text-text-muted hover:text-ink transition-colors flex items-center gap-2;
-}
-
-.logo-artistic {
-  @apply font-black text-2xl tracking-tighter flex items-center gap-2;
-}
-
-.logo-icon-artistic {
-  @apply w-6 h-6 bg-accent rounded;
+@keyframes pulse-subtle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.02); }
 }

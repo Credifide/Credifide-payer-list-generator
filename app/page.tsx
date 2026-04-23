@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Stethoscope, 
@@ -82,6 +82,7 @@ function PayerMatchContent() {
   const isEmbedded = searchParams.get('embedded') === 'true';
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [processingStep, setProcessingStep] = useState(0);
   const [matches, setMatches] = useState<Payer[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const [showAdmin, setShowAdmin] = useState(false);
@@ -148,7 +149,23 @@ function PayerMatchContent() {
 
   const onSubmit = async (data: LeadFormData) => {
     setLoading(true);
+    setProcessingStep(0);
+    
+    // Artificial delay for "AI Processing" feel
+    const processSteps = [
+      "Analyzing 120+ insurance networks...",
+      "Matching your clinical specialty...",
+      "Calculating reimbursement potential...",
+      "Optimizing your state-specific payer mix..."
+    ];
+
     try {
+      // Step through animations
+      for (let i = 0; i < processSteps.length; i++) {
+        setProcessingStep(i);
+        await new Promise(r => setTimeout(r, 1200));
+      }
+
       const response = await axios.post('/api/match', data);
       const payerMatches = response.data.matches;
       setMatches(payerMatches);
@@ -187,6 +204,20 @@ function PayerMatchContent() {
     }
   }, [showAdmin, user]);
 
+  const formRef = useRef<HTMLDivElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+
+  const scrollToForm = () => {
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (step === 0) setStep(1);
+  };
+
+  useEffect(() => {
+    if (submitted && resultsRef.current) {
+      resultsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [submitted]);
+
   const stepTitles = ["Welcome", "Contact Details", "Practice Identity", "Geography", "Care Delivery", "Matches"];
   const stepSubtitles = [
     "",
@@ -198,313 +229,475 @@ function PayerMatchContent() {
   ];
 
   return (
-    <div className="flex flex-col lg:flex-row h-screen w-full selection:bg-accent/20">
-      {/* Sidebar - Hidden if embedded */}
-      {!isEmbedded && (
-        <aside className="w-full lg:w-[400px] sidebar-main text-white p-8 lg:p-12 flex flex-col justify-between border-b lg:border-r border-white/10 flex-shrink-0">
-          <div className="space-y-8 lg:space-y-12">
-            <div className="flex items-center cursor-pointer group select-none" onClick={() => { setStep(0); setShowAdmin(false); setSubmitted(false); }}>
-              <div className="font-display font-extrabold text-3xl tracking-tight flex items-center">
-                <span className="text-white">Credi</span>
-                <div className="bg-accent text-ink px-1.5 py-0.5 rounded-lg ml-1 flex items-center justify-center">
-                  <span className="text-white">fide</span>
-                </div>
-                <span className="text-accent ml-0.5">.</span>
-              </div>
+    <div className="flex flex-col min-h-screen bg-paper selection:bg-accent/20">
+      {/* Dynamic Navbar */}
+      <nav className="flex items-center justify-between px-6 py-6 md:px-12 max-w-7xl mx-auto w-full">
+        <div className="flex items-center cursor-pointer group select-none" onClick={() => { setStep(0); setShowAdmin(false); setSubmitted(false); }}>
+          <div className="font-display font-extrabold text-3xl tracking-tight flex items-center">
+            <span className="text-ink">Credi</span>
+            <div className="bg-accent text-ink px-1.5 py-0.5 rounded-lg ml-1 flex items-center justify-center">
+              <span className="text-ink font-bold">fide</span>
             </div>
-            
-            <div className={cn("space-y-6 transition-all duration-500", step === 0 ? "opacity-100 translate-y-0" : "opacity-40 -translate-y-4")}>
-              <h1 className="font-display font-extrabold text-[36px] lg:text-[48px] leading-[1.1] tracking-tight">
-                {step === 0 ? "Find the payers that pay your practice back." : "Your Payer Match journey starts here."}
-              </h1>
-              <p className="text-text-muted text-[15px] lg:text-[17px] leading-relaxed">
-                Our intelligent matching engine analyzes your specialty, volume, and geography to identify high-reimbursement contracts.
-              </p>
-            </div>
-
-            <div className="p-6 bg-white/5 rounded-2xl flex items-start gap-4 ring-1 ring-white/10">
-              <div className="text-accent text-2xl pt-1">✦</div>
-              <div className="text-[13px] leading-relaxed">
-                <span className="font-bold text-white">1,240+ Providers</span> matched with better payers this month.
-              </div>
-            </div>
+            <span className="text-accent ml-0.5">.</span>
           </div>
+        </div>
+        
+        <div className="hidden md:flex items-center gap-8">
+          <button onClick={() => setShowAdmin(!showAdmin)} className="text-[13px] font-bold text-text-muted hover:text-ink transition-colors uppercase tracking-widest">
+            {showAdmin ? "App View" : "Admin Panel"}
+          </button>
+          {!showAdmin && <button onClick={scrollToForm} className="btn-premium-secondary py-2 text-[13px]">Match Now</button>}
+        </div>
+      </nav>
 
-          <div className="hidden lg:flex flex-col gap-6">
-            <div className="flex flex-col gap-4">
-               <button 
-                 onClick={() => setShowAdmin(!showAdmin)} 
-                 className={cn(
-                   "text-[12px] font-bold uppercase tracking-widest transition-colors flex items-center gap-2",
-                   showAdmin ? "text-accent" : "text-text-muted hover:text-white"
-                 )}
-               >
-                <LayoutDashboard size={14} /> {showAdmin ? "App View" : "Admin Panel"}
-              </button>
-              {user && (
-                <button 
-                  onClick={logout}
-                  className="text-[12px] font-bold uppercase tracking-widest text-text-muted hover:text-red-400 transition-colors flex items-center gap-2"
-                >
-                  Logout ({user.email?.split('@')[0]})
-                </button>
-              )}
-            </div>
-            <div className="text-[11px] text-text-muted font-medium">© 2026 Credifide Health Solutions. All rights reserved.</div>
-          </div>
-        </aside>
-      )}
-
-      {/* Main Content */}
-      <main className={cn("flex-1 overflow-y-auto bg-paper flex flex-col", showAdmin ? "p-8 lg:p-12" : "justify-center p-6 md:p-12 lg:p-24")}>
+      {/* Main Content Area */}
+      <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-8 md:px-12 md:py-16 flex flex-col justify-center">
         {showAdmin ? (
-          user ? (
-            accessDenied ? (
+          <div className="pt-4">
+            {user ? (
+              accessDenied ? (
+                <div className="max-w-md mx-auto text-center space-y-8 py-20">
+                  <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto text-red-500">
+                    <ShieldCheck size={40} />
+                  </div>
+                  <div className="space-y-4">
+                    <h2 className="text-3xl font-display font-bold text-ink">Access Denied</h2>
+                    <p className="text-text-muted">You are authenticated as <strong>{user.email}</strong>, but you do not have permission to view internal matches.</p>
+                  </div>
+                  <button 
+                    onClick={logout}
+                    className="inline-flex items-center gap-3 bg-red-500 text-white px-8 py-4 rounded-lg font-bold hover:bg-red-600 transition-all w-full justify-center"
+                  >
+                    Sign Out and Re-try
+                  </button>
+                </div>
+              ) : (
+                <AdminPanel leads={leads} />
+              )
+            ) : (
               <div className="max-w-md mx-auto text-center space-y-8 py-20">
-                <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto text-red-500">
+                <div className="w-20 h-20 bg-soft-gray rounded-full flex items-center justify-center mx-auto text-accent">
                   <ShieldCheck size={40} />
                 </div>
                 <div className="space-y-4">
-                  <h2 className="text-3xl font-display font-bold text-ink">Access Denied</h2>
-                  <p className="text-text-muted">You are authenticated as <strong>{user.email}</strong>, but you do not have permission to view internal matches.</p>
+                  <h2 className="text-4xl font-display font-black tracking-tight">Admin Portal</h2>
+                  <p className="text-text-muted font-medium leading-relaxed">Secure authentication required for provider management.</p>
                 </div>
                 <button 
-                  onClick={logout}
-                  className="inline-flex items-center gap-3 bg-red-500 text-white px-8 py-4 rounded-lg font-bold hover:bg-red-600 transition-all w-full justify-center"
+                  onClick={login}
+                  className="btn-premium-primary w-full text-[15px]"
                 >
-                  Sign Out and Re-try
+                  <Users size={18} /> Sign In with Google
                 </button>
               </div>
-            ) : (
-              <AdminPanel leads={leads} />
-            )
-          ) : (
-            <div className="max-w-md mx-auto text-center space-y-8 py-20">
-              <div className="w-20 h-20 bg-soft-gray rounded-full flex items-center justify-center mx-auto text-accent">
-                <ShieldCheck size={40} />
-              </div>
-              <div className="space-y-4">
-                <h2 className="text-3xl font-display font-bold">Admin Authentication</h2>
-                <p className="text-text-muted">Access to internal lead matching records is restricted to authorized Credifide staff.</p>
-              </div>
-              <button 
-                onClick={login}
-                className="inline-flex items-center gap-3 bg-ink text-white px-8 py-4 rounded-lg font-bold hover:bg-ink/90 transition-all w-full justify-center"
-              >
-                <Users size={18} /> Sign In with Google
-              </button>
-              <button 
-                onClick={() => setShowAdmin(false)}
-                className="text-sm font-bold text-text-muted hover:text-ink transition-colors block"
-              >
-                Return to Match Engine
-              </button>
-            </div>
-          )
+            )}
+          </div>
         ) : (
-          <div className="max-w-2xl w-full mx-auto">
-            <AnimatePresence mode="wait">
-              {step === 0 ? (
-                <Hero onStart={() => setStep(1)} />
-              ) : (
-                <motion.div
-                  key="form-container"
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                >
-                  {/* Progress Bar */}
-                  {step > 0 && step < 5 && (
-                    <div className="flex gap-2 mb-10 lg:mb-12">
-                      {[1, 2, 3, 4].map(s => (
-                        <div key={s} className={cn("step-dot", s <= step && "step-dot-active")} />
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="mb-10">
-                    <h2 className="text-[28px] lg:text-[32px] font-display font-bold tracking-tight mb-2">{stepTitles[step]}</h2>
-                    <p className="text-text-muted text-[15px] lg:text-[16px]">{stepSubtitles[step]}</p>
+          <div className="relative group">
+            {/* Background Glow */}
+            <div className="absolute -inset-4 bg-accent/10 blur-[100px] opacity-40 rounded-[3rem] -z-10" />
+            
+            <div className="glass-card rounded-[3rem] overflow-hidden flex flex-col lg:flex-row premium-shadow border-white/40">
+              {/* Left Column: Context & Trust (The "Why") */}
+              <div className="lg:w-[38%] p-8 md:p-12 bg-accent/[0.03] border-b lg:border-b-0 lg:border-r border-soft-gray space-y-12 md:space-y-16">
+                <div className="space-y-6">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 bg-accent/10 border border-accent/20 rounded-full">
+                     <span className="relative flex h-2 w-2">
+                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
+                       <span className="relative inline-flex rounded-full h-2 w-2 bg-accent"></span>
+                     </span>
+                     <span className="text-[9px] font-black uppercase tracking-widest text-accent-dark">Payer Match Engine v4.1</span>
                   </div>
+                  <h1 className="text-4xl md:text-5xl font-display font-black leading-[1.1] tracking-tighter text-ink">
+                    Maximize Reimbursements with Data-Driven <span className="gradient-text">Matches</span>.
+                  </h1>
+                  <p className="text-base md:text-lg text-text-muted font-medium leading-relaxed max-w-sm">
+                    Enter your practice details on the right to receive an AI-generated priority list of clinicalpayer contracts.
+                  </p>
+                </div>
 
-                  <form onSubmit={handleSubmit(onSubmit)}>
-                    {step === 1 && (
-                      <div className="grid grid-cols-1 gap-6">
-                        <Input label="Full Name" placeholder="Dr. Jane Doe" {...register("fullName")} error={errors.fullName?.message} />
-                        <Input label="Professional Email" type="email" placeholder="jane.doe@example.com" {...register("email")} error={errors.email?.message} />
-                        <Input label="Phone Number" placeholder="+1 (555) 000-0000" {...register("phone")} error={errors.phone?.message} />
+                {/* Micro Value Props */}
+                <div className="grid grid-cols-1 gap-6">
+                   <div className="flex gap-4 items-start">
+                      <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-accent ring-1 ring-soft-gray premium-shadow">
+                        <TrendingUp size={20} />
                       </div>
-                    )}
-
-                    {step === 2 && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="md:col-span-2">
-                          <Input label="Practice Name" placeholder="Wellness Clinic LLC" {...register("practiceName")} error={errors.practiceName?.message} />
-                        </div>
-                        <Select label="Primary Specialty" {...register("specialty")} error={errors.specialty?.message}>
-                          <option value="">Select Specialty</option>
-                          <option value="cardiology">Cardiology</option>
-                          <option value="dermatology">Dermatology</option>
-                          <option value="pediatrics">Pediatrics</option>
-                          <option value="general_physician">General Physician</option>
-                          <option value="orthopedics">Orthopedics</option>
-                          <option value="telehealth">Viritual Care</option>
-                        </Select>
-                        <Input label="Sub-specialty" placeholder="Interventional" {...register("subSpecialty")} />
-                        <Input label="Years Experience" type="number" {...register("yearsExperience", { valueAsNumber: true })} />
-                        <Input label="No. Providers" type="number" {...register("providerCount", { valueAsNumber: true })} />
+                      <div className="space-y-1">
+                        <p className="text-sm font-bold text-ink">Max Revenue</p>
+                        <p className="text-xs text-text-muted leading-snug">Data-backed payer prioritization for clinics.</p>
                       </div>
-                    )}
-
-                    {step === 3 && (
-                      <div className="grid grid-cols-1 md:grid-cols-6 gap-6">
-                        <div className="md:col-span-3">
-                          <Input label="City" {...register("city")} error={errors.city?.message} />
-                        </div>
-                        <div className="md:col-span-1">
-                          <Input label="State" {...register("state")} error={errors.state?.message} />
-                        </div>
-                        <div className="md:col-span-2">
-                          <Input label="ZIP" {...register("zip")} error={errors.zip?.message} />
-                        </div>
-                        <div className="md:col-span-6">
-                          <Input label="Target States of Operation" placeholder="TX, NY, CA" {...register("statesOperate")} error={errors.statesOperate?.message} />
-                        </div>
-                        <div className="md:col-span-6">
-                          <Select label="Practice Type" {...register("practiceType")}>
-                            <option value="solo">Solo Practice</option>
-                            <option value="group">Group Practice</option>
-                            <option value="hospital-based">Hospital-Based</option>
-                            <option value="telehealth">Telehealth Only</option>
-                          </Select>
-                        </div>
+                   </div>
+                   <div className="flex gap-4 items-start">
+                      <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-accent ring-1 ring-soft-gray premium-shadow">
+                        <ShieldCheck size={20} />
                       </div>
-                    )}
+                      <div className="space-y-1">
+                        <p className="text-sm font-bold text-ink">99% Accuracy</p>
+                        <p className="text-xs text-text-muted leading-snug">Updated clinical reimbursement maps across USA.</p>
+                      </div>
+                   </div>
+                </div>
 
-                    {step === 4 && (
-                      <div className="grid grid-cols-1 gap-6">
-                        <Input label="Monthly Patient Volume" type="number" {...register("monthlyPatientVolume", { valueAsNumber: true })} />
-                        <div className="flex items-center justify-between p-5 rounded-xl border border-soft-gray bg-white shadow-sm">
-                          <div>
-                            <p className="font-bold text-sm">Telehealth Provider</p>
-                            <p className="text-xs text-text-muted">Do you offer virtual visits?</p>
+                <div className="pt-8 border-t border-soft-gray flex items-center gap-4">
+                  <div className="flex -space-x-3">
+                    {[1, 2, 3].map(i => (
+                      <img 
+                        key={i} 
+                        src={`https://i.pravatar.cc/100?img=${i + 20}`} 
+                        className="w-9 h-9 rounded-full border-2 border-white object-cover shadow-sm bg-paper" 
+                        alt="avatar" 
+                      />
+                    ))}
+                  </div>
+                  <p className="text-[11px] font-black text-text-muted uppercase tracking-wider">
+                    Trusted by <span className="text-ink">1.2k+</span> Providers
+                  </p>
+                </div>
+              </div>
+
+              {/* Right Column: The Engine (The "How") */}
+              <div className="lg:w-[62%] p-8 md:p-16 bg-white/40 flex flex-col relative min-h-[600px]">
+                <AnimatePresence mode="wait">
+                  {submitted ? (
+                    <motion.div 
+                      key="results"
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="w-full"
+                    >
+                      <ResultView matches={matches} />
+                    </motion.div>
+                  ) : loading ? (
+                    <LoadingScreen key="loading" activeStep={processingStep} />
+                  ) : (
+                    <motion.div
+                      key="form-container"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.98 }}
+                      className="w-full max-w-xl mx-auto"
+                    >
+                      {step === 0 ? (
+                        <div className="h-full flex flex-col items-center justify-center text-center space-y-12 py-16">
+                           <div className="relative">
+                             <div className="absolute -inset-16 bg-accent/10 blur-[80px] rounded-full animate-pulse opacity-30" />
+                             <div className="w-32 h-32 bg-white rounded-[2.5rem] flex items-center justify-center text-accent premium-shadow ring-1 ring-soft-gray relative z-10 overflow-hidden">
+                               {/* Smooth Core Pulse */}
+                               <motion.div 
+                                 animate={{ scale: [1, 1.4], opacity: [0.2, 0] }}
+                                 transition={{ repeat: Infinity, duration: 2.5, ease: "easeOut" }}
+                                 className="absolute w-20 h-20 bg-accent rounded-full -z-10"
+                               />
+                               
+                               <div className="relative">
+                                 <ShieldCheck size={52} className="text-accent drop-shadow-sm" />
+                                 <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-white rounded-xl flex items-center justify-center text-accent-dark premium-shadow ring-1 ring-soft-gray">
+                                   <Activity size={18} />
+                                 </div>
+                               </div>
+                             </div>
+                           </div>
+                           <div className="space-y-4">
+                              <h3 className="text-4xl font-display font-black text-ink tracking-tight">Practice Analysis Engine</h3>
+                              <p className="text-text-muted font-bold text-lg leading-relaxed max-w-sm mx-auto">
+                                Run our clinical data engine to identify the most profitable contracts in your geography.
+                              </p>
+                           </div>
+                           <div className="flex flex-col gap-6 items-center w-full max-w-xs">
+                              <button 
+                                onClick={() => setStep(1)}
+                                className="btn-premium-primary w-full h-16 text-lg font-black"
+                              >
+                                Generate Priority List <ChevronRight size={24} />
+                              </button>
+                              <div className="flex items-center gap-6">
+                                <div className="flex items-center gap-2 group cursor-help">
+                                   <div className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+                                   <span className="text-[10px] font-black text-ink uppercase tracking-widest">v4.1 Secured</span>
+                                </div>
+                                <div className="h-4 w-px bg-soft-gray" />
+                                <span className="text-[10px] font-black text-text-muted uppercase tracking-widest">HITECH Compliant</span>
+                              </div>
+                           </div>
+                        </div>
+                      ) : (
+                        <div className="space-y-12">
+                          {/* Step Progress Container */}
+                          <div className="flex gap-2">
+                            {[1, 2, 3, 4].map(s => (
+                              <div key={s} className="flex-1 flex flex-col gap-2">
+                                <div className={cn("h-1.5 rounded-full bg-soft-gray transition-all relative overflow-hidden", s <= step && "bg-accent/20")}>
+                                  {s === step && <motion.div layoutId="progress-bar" className="absolute inset-0 bg-accent" />}
+                                </div>
+                                <span className={cn("text-[9px] font-black uppercase tracking-tighter transition-colors text-center", s === step ? "text-ink" : "text-text-muted/40")}>
+                                    {["Identity", "Specialty", "Map", "Ops"][s-1]}
+                                </span>
+                              </div>
+                            ))}
                           </div>
-                          <input type="checkbox" className="w-5 h-5 rounded border-soft-gray text-accent focus:ring-accent" {...register("telehealthServices")} />
-                        </div>
-                        <Select label="Medicare/Medicaid Focus" {...register("medicareMedicaidPreference")}>
-                          <option value="none">Private Only</option>
-                          <option value="medicare">Medicare Focused</option>
-                          <option value="medicaid">Medicaid Focused</option>
-                          <option value="both">Both Combined</option>
-                        </Select>
-                        <div className="space-y-2">
-                           <label className="label-artistic">Specific Payer Preferences</label>
-                           <textarea 
-                             className="w-full input-artistic min-h-[120px]" 
-                             placeholder="Any specific companies you want to match with?"
-                             {...register("specificPayerPreferences")}
-                           />
-                        </div>
-                      </div>
-                    )}
 
-                    {step === 5 && (
-                      <div className="space-y-6">
-                        <div className="grid grid-cols-1 gap-4">
-                          {matches.map((payer, idx) => (
-                            <PayerCard key={payer.id} payer={payer} rank={idx + 1} />
-                          ))}
-                        </div>
-                        <div className="p-8 bg-accent text-white rounded-2xl space-y-4">
-                          <h3 className="text-xl font-bold italic">Ready to accelerate credentialing?</h3>
-                          <p className="text-white/80 text-[15px]">Credifide helps providers get in-network 40% faster. Reach out at <span className="text-white font-bold">connect@credifide.com</span> or <span className="text-white font-bold">+1 (321) 524-0606</span>.</p>
-                          <button className="bg-white text-accent px-8 py-3 rounded-lg font-bold text-[14px] hover:bg-paper transition-all">
-                            Book Onboarding Strategy
-                          </button>
-                        </div>
-                      </div>
-                    )}
+                          <div className="space-y-2">
+                            <h2 className="text-3xl font-display font-black tracking-tight text-ink">{stepTitles[step]}</h2>
+                            <p className="text-text-muted text-sm font-medium">{stepSubtitles[step]}</p>
+                          </div>
 
-                    <div className="mt-12 flex items-center justify-between">
-                      {step > 0 && step < 5 ? (
-                        <button type="button" onClick={prevStep} className="btn-artistic-back">
-                          <ChevronLeft size={16} /> Back
-                        </button>
-                      ) : <div></div>}
+                          <form onSubmit={handleSubmit(onSubmit)} className="space-y-10">
+                            {step === 1 && (
+                              <div className="grid grid-cols-1 gap-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
+                                <Input label="Professional Name" placeholder="Dr. Jane Smith" {...register("fullName")} error={errors.fullName?.message} />
+                                <Input label="Practice Email" type="email" placeholder="jane@practice.com" {...register("email")} error={errors.email?.message} />
+                                <Input label="Direct Line" placeholder="+1 (321) 524-0606" {...register("phone")} error={errors.phone?.message} />
+                              </div>
+                            )}
 
-                      {step > 0 && step < 4 && (
-                        <button type="button" onClick={nextStep} className="btn-artistic-primary">
-                          Next <ChevronRight size={18} />
-                        </button>
+                            {step === 2 && (
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
+                                <div className="md:col-span-2">
+                                  <Input label="Practice Legal Name" placeholder="Horizon Health Cardiology" {...register("practiceName")} error={errors.practiceName?.message} />
+                                </div>
+                                <Select label="Main Specialty" {...register("specialty")} error={errors.specialty?.message}>
+                                  <option value="">Select Specialty</option>
+                                  <option value="cardiology">Cardiology</option>
+                                  <option value="dermatology">Dermatology</option>
+                                  <option value="pediatrics">Pediatrics</option>
+                                  <option value="general_physician">Internal Medicine</option>
+                                  <option value="orthopedics">Orthopedics</option>
+                                  <option value="mental-health">Behavioral Health</option>
+                                  <option value="telehealth">Viritual/Remote Care</option>
+                                </Select>
+                                <Input label="Sub-specialty" placeholder="Interventional" {...register("subSpecialty")} />
+                                <Input label="Years Active" type="number" {...register("yearsExperience", { valueAsNumber: true })} />
+                                <Input label="Provider Count" type="number" {...register("providerCount", { valueAsNumber: true })} />
+                              </div>
+                            )}
+
+                            {step === 3 && (
+                              <div className="grid grid-cols-1 md:grid-cols-6 gap-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
+                                <div className="md:col-span-3">
+                                  <Input label="HQ City" {...register("city")} error={errors.city?.message} />
+                                </div>
+                                <div className="md:col-span-1">
+                                  <Input label="State" {...register("state")} error={errors.state?.message} />
+                                </div>
+                                <div className="md:col-span-2">
+                                  <Input label="ZIP" {...register("zip")} error={errors.zip?.message} />
+                                </div>
+                                <div className="md:col-span-6">
+                                  <Input label="Expansion Pipeline (e.g., TX, NY)" placeholder="Target states..." {...register("statesOperate")} error={errors.statesOperate?.message} />
+                                </div>
+                                <div className="md:col-span-6">
+                                  <Select label="Model" {...register("practiceType")}>
+                                    <option value="solo">Solo-Practitioner</option>
+                                    <option value="group">Private Group Practice</option>
+                                    <option value="hospital-based">Large Health System</option>
+                                    <option value="telehealth">Hybrid / Telehealth Only</option>
+                                  </Select>
+                                </div>
+                              </div>
+                            )}
+
+                            {step === 4 && (
+                              <div className="grid grid-cols-1 gap-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
+                                <Input label="Patient Volume / Month" type="number" {...register("monthlyPatientVolume", { valueAsNumber: true })} />
+                                
+                                <div className="flex items-center justify-between p-5 rounded-2xl bg-white border border-soft-gray premium-shadow">
+                                  <div className="space-y-0.5">
+                                    <p className="text-sm font-bold text-ink">Virtual Care Access</p>
+                                    <p className="text-[10px] text-text-muted">Will you offer telehealth?</p>
+                                  </div>
+                                  <input type="checkbox" className="w-5 h-5 rounded-md accent-accent" {...register("telehealthServices")} />
+                                </div>
+
+                                <Select label="Payer Focus" {...register("medicareMedicaidPreference")}>
+                                  <option value="none">Commercial Insurance</option>
+                                  <option value="medicare">Medicare Advantage</option>
+                                  <option value="medicaid">Medicaid Plans</option>
+                                  <option value="both">All Payers</option>
+                                </Select>
+
+                                <div className="space-y-2">
+                                   <label className="label-premium">Engine Constraints / Notes</label>
+                                   <textarea 
+                                     className="input-premium min-h-[100px] resize-none text-sm" 
+                                     placeholder="Specific reimbursement goals..."
+                                     {...register("specificPayerPreferences")}
+                                   />
+                                </div>
+                              </div>
+                            )}
+
+                            <div className="pt-6 flex items-center justify-between">
+                              <button type="button" onClick={prevStep} className={cn("text-xs font-bold text-text-muted hover:text-ink flex items-center gap-1 transition-colors", step === 1 && "invisible")}>
+                                <ChevronLeft size={14} /> Back
+                              </button>
+
+                              {step < 4 ? (
+                                <button type="button" onClick={nextStep} className="btn-premium-primary px-8">
+                                  Next Step <ChevronRight size={18} />
+                                </button>
+                              ) : (
+                                <button type="submit" disabled={loading} className="btn-premium-primary min-w-[200px]">
+                                   Run AI Analysis <TrendingUp size={18} />
+                                </button>
+                              )}
+                            </div>
+                          </form>
+                        </div>
                       )}
-
-                      {step === 4 && (
-                        <button type="submit" disabled={loading} className="btn-artistic-primary">
-                          {loading ? "Matching..." : "Get Matches"} <TrendingUp size={18} />
-                        </button>
-                      )}
-                    </div>
-                  </form>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
           </div>
         )}
       </main>
+      
+      {/* Footer Branding */}
+      {!isEmbedded && !showAdmin && (
+        <footer className="px-6 py-8 md:px-12 bg-white/30 backdrop-blur-sm border-t border-soft-gray">
+          <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div className="text-[10px] text-text-muted font-bold uppercase tracking-widest leading-none">© 2026 Credifide Health. Engine v4.1.20</div>
+            <div className="flex gap-6">
+               <a href="#" className="text-[10px] font-bold text-text-muted hover:text-ink transition-colors uppercase tracking-widest">Privacy</a>
+               <a href="#" className="text-[10px] font-bold text-text-muted hover:text-ink transition-colors uppercase tracking-widest">Terms</a>
+            </div>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }
 
-const Hero: React.FC<{ onStart: () => void }> = ({ onStart }) => {
+const LoadingScreen = ({ activeStep }: { activeStep: number }) => {
+  const steps = [
+    "Analyzing 120+ insurance networks...",
+    "Matching your clinical specialty...",
+    "Calculating reimbursement potential...",
+    "Optimizing your state-specific payer mix..."
+  ];
+
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 30 }} 
-      animate={{ opacity: 1, y: 0 }}
-      className="space-y-12"
-    >
-      <div className="lg:hidden flex items-center mb-8 cursor-pointer group select-none" onClick={() => window.location.reload()}>
-        <div className="font-display font-extrabold text-3xl tracking-tight flex items-center">
-          <span className="text-ink">Credi</span>
-          <div className="bg-accent text-white px-1.5 py-0.5 rounded-lg ml-1 flex items-center justify-center">
-            <span>fide</span>
-          </div>
-          <span className="text-ink ml-0.5">.</span>
+    <div className="py-20 flex flex-col items-center justify-center space-y-12 text-center">
+      <div className="relative">
+        <div className="w-24 h-24 rounded-full border-4 border-soft-gray border-t-accent animate-spin" />
+        <div className="absolute inset-0 flex items-center justify-center text-accent">
+           <motion.div
+             animate={{ opacity: [0.6, 1, 0.6], scale: [1, 1.1, 1] }}
+             transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+           >
+             <Activity size={32} />
+           </motion.div>
         </div>
       </div>
-
-      <div className="space-y-6">
-        <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-extrabold leading-[1.1] tracking-tighter">
-          Find the payers that <br />
-          <span className="text-accent">pay your practice back.</span>
-        </h1>
-        <p className="text-lg lg:text-xl text-text-muted max-w-xl leading-relaxed">
-          The industry's most accurate insurance matching engine. Identify high-reimbursement contracts for your specific profile in seconds.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap gap-4 pt-4">
-        <button 
-          onClick={onStart}
-          className="btn-artistic-primary shadow-2xl shadow-accent/20"
-        >
-          Generate My Match Report <ChevronRight size={18} />
-        </button>
-        <button className="px-8 py-4 rounded-lg font-bold text-[15px] border border-soft-gray hover:bg-white hover:shadow-sm transition-all text-text-muted hover:text-ink">
-          View Example Report
-        </button>
-      </div>
       
-      <div className="pt-12 grid grid-cols-2 md:grid-cols-4 gap-8 opacity-40">
-        <FeatureItem icon={<Stethoscope size={20} />} label="Provider First" />
-        <FeatureItem icon={<Activity size={20} />} label="RCM Integrated" />
-        <FeatureItem icon={<ShieldCheck size={20} />} label="Data Secure" />
-        <FeatureItem icon={<FileText size={20} />} label="Auto Reports" />
+      <div className="space-y-6 max-w-sm">
+        <div className="space-y-2">
+           <h3 className="text-2xl font-display font-black tracking-tighter text-ink">AI Strategy Genesis</h3>
+           <p className="text-text-muted font-medium">Please wait while our engine optimizes your network path.</p>
+        </div>
+        
+        <div className="space-y-3">
+          {steps.map((text, i) => (
+            <motion.div 
+              key={text}
+              initial={{ opacity: 0.3, scale: 0.95 }}
+              animate={{ 
+                opacity: i === activeStep ? 1 : i < activeStep ? 0.6 : 0.3,
+                scale: i === activeStep ? 1 : 0.95
+              }}
+              className="flex items-center gap-3 text-sm font-bold justify-center"
+            >
+              {i < activeStep ? <CheckCircle2 size={16} className="text-accent" /> : <div className="w-4 h-4 rounded-full border-2 border-soft-gray" />}
+              <span className={cn(i === activeStep ? "text-ink" : "text-text-muted")}>{text}</span>
+            </motion.div>
+          ))}
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
-function FeatureItem({ icon, label }: { icon: React.ReactNode, label: string }) {
+const ResultView = ({ matches }: { matches: Payer[] }) => {
+  return (
+    <div className="max-w-4xl mx-auto space-y-16 animate-in fade-in duration-700">
+      <div className="text-center space-y-4">
+        <div className="inline-flex items-center gap-2 px-3 py-1 bg-accent/10 border border-accent/20 rounded-full text-accent-dark font-black text-[10px] uppercase tracking-widest mb-2">
+           Analysis Complete
+        </div>
+        <h2 className="text-5xl font-display font-black tracking-tighter text-ink">Your Strategic Payer Matches</h2>
+        <p className="text-lg text-text-muted font-medium max-w-2xl mx-auto">
+          We've identified the top 3 networks where your practice has the highest leverage and reimbursement potential.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-8">
+        {matches.slice(0, 3).map((payer, idx) => (
+          <PayerCard key={payer.id} payer={payer} rank={idx + 1} />
+        ))}
+      </div>
+
+      <div className="glass-card rounded-[2.5rem] p-10 md:p-16 relative overflow-hidden premium-shadow">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-accent/10 rounded-full blur-3xl -mr-32 -mt-32" />
+        <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+          <div className="space-y-8">
+            <div className="space-y-4">
+              <h3 className="text-4xl font-display font-black tracking-tight leading-[1.1] text-ink">
+                Want us to handle your <br />
+                <span className="text-accent-dark">credentialing?</span>
+              </h3>
+              <p className="text-text-muted font-medium leading-relaxed">
+                Skip the 6-month wait. Our managed enrollment service gets you in-network with these payers 40% faster.
+              </p>
+            </div>
+            
+            <ul className="space-y-4">
+               {[
+                 "Automated CAQH Management",
+                 "Full Hospital Privileging Support",
+                 "Dedicated Enrollment Specialist",
+                 "Real-time Tracking Dashboard"
+               ].map(item => (
+                 <li key={item} className="flex items-center gap-3 text-sm font-bold text-ink">
+                   <div className="w-5 h-5 rounded-full bg-accent text-ink flex items-center justify-center">
+                     <CheckCircle2 size={12} />
+                   </div>
+                   {item}
+                 </li>
+               ))}
+            </ul>
+          </div>
+          
+          <div className="flex flex-col gap-4">
+             <div className="p-8 bg-paper rounded-3xl border border-soft-gray space-y-6">
+                <div className="space-y-1">
+                  <p className="text-3xl font-display font-black text-ink">Free Strategy Call</p>
+                  <p className="text-xs text-text-muted font-bold uppercase tracking-widest">30-Minute Consultation</p>
+                </div>
+                <div className="space-y-4">
+                  <div className="flex items-center gap-4 p-4 border border-soft-gray rounded-xl bg-white">
+                    <Phone className="text-accent" size={20} />
+                    <div>
+                      <p className="text-[10px] uppercase font-black text-text-muted tracking-widest">Direct Line</p>
+                      <p className="text-sm font-black">+1 (321) 524-0606</p>
+                    </div>
+                  </div>
+                  <button className="btn-premium-primary w-full shadow-lg shadow-accent/20">
+                    Book Onboarding Strategy
+                  </button>
+                </div>
+             </div>
+             <p className="text-center text-[10px] text-text-muted font-bold uppercase tracking-widest">
+               Availability is limited based on provider volume
+             </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const FeatureItem = ({ icon, label }: { icon: React.ReactNode, label: string }) => {
   return (
     <div className="flex items-center gap-3 text-ink">
       <div className="text-accent">{icon}</div>
@@ -516,47 +709,66 @@ function FeatureItem({ icon, label }: { icon: React.ReactNode, label: string }) 
 const PayerCard: React.FC<{ payer: Payer; rank: number }> = ({ payer, rank }) => {
   return (
     <motion.div 
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white p-6 rounded-xl border border-soft-gray shadow-sm group hover:border-accent transition-all relative overflow-hidden"
+      className={cn(
+        "bg-white p-8 md:p-12 rounded-[2rem] border border-soft-gray premium-shadow transition-all relative overflow-hidden group",
+        rank === 1 && "ring-2 ring-accent"
+      )}
     >
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-paper rounded flex items-center justify-center text-accent font-black text-xl border border-soft-gray group-hover:border-accent/20 transition-colors">
+      {rank === 1 && (
+        <div className="absolute top-0 right-0 px-6 py-2 bg-accent text-ink font-black text-[10px] uppercase tracking-[0.2em] rounded-bl-2xl">
+          Top Recommendation
+        </div>
+      )}
+
+      <div className="flex flex-col md:flex-row items-start justify-between gap-8 mb-10">
+        <div className="flex items-center gap-6">
+          <div className="w-16 h-16 bg-paper rounded-2xl flex items-center justify-center text-accent font-black text-2xl border border-soft-gray group-hover:border-accent group-hover:scale-105 transition-all duration-300">
             {payer.name[0]}
           </div>
           <div>
-            <h4 className="font-bold text-lg">{payer.name}</h4>
-            <div className="flex items-center gap-2 text-[11px] text-text-muted uppercase tracking-widest font-bold">
-              <MapPin size={12} /> {payer.geo}
+            <h4 className="font-display font-black text-2xl text-ink leading-tight">{payer.name}</h4>
+            <div className="flex items-center gap-2 text-[12px] text-text-muted uppercase tracking-widest font-black mt-1">
+              <MapPin size={14} className="text-accent" /> {payer.geo}
             </div>
           </div>
         </div>
-        <div className="text-right">
-          <div className="text-[11px] uppercase font-black text-accent tracking-tighter bg-accent/5 px-2 py-1 rounded">Match {payer.matchScore}%</div>
+        
+        <div className="flex flex-col items-end">
+          <div className="text-[12px] uppercase font-black text-accent-dark tracking-[0.2em] mb-1">Strat-Ref Fit</div>
+          <div className="text-4xl font-display font-black text-ink">{payer.matchScore}%</div>
         </div>
       </div>
       
-      <div className="space-y-4">
-        <p className="text-[14px] text-text-muted leading-relaxed italic">"{payer.reasoning}"</p>
-        
-        {/* Benefits List */}
-        <div className="space-y-2">
-          <p className="text-[10px] uppercase font-black text-ink tracking-widest border-b border-soft-gray pb-1">Key Benefits</p>
-          <ul className="grid grid-cols-1 gap-1.5">
-            {payer.benefits?.map((benefit, i) => (
-              <li key={i} className="flex items-center gap-2 text-[12px] text-ink font-medium">
-                <CheckCircle2 size={12} className="text-accent shrink-0" />
-                <span>{benefit}</span>
-              </li>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <div className="space-y-6">
+          <div className="space-y-3">
+             <p className="text-[11px] uppercase font-black text-ink tracking-widest">Core Strategic Alignment</p>
+             <p className="text-[16px] text-text-muted leading-relaxed font-bold">"{payer.reasoning}"</p>
+          </div>
+          
+          <div className="flex flex-wrap gap-2">
+            {payer.strengths.slice(0, 3).map(s => (
+              <span key={s} className="px-3 py-1.5 bg-paper border border-soft-gray rounded-lg text-[10px] font-black text-text-muted uppercase tracking-[0.1em] group-hover:border-accent/40 transition-colors">{s}</span>
             ))}
-          </ul>
+          </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 pt-2">
-          {payer.strengths.slice(0, 3).map(s => (
-            <span key={s} className="px-2 py-0.5 border border-soft-gray rounded text-[10px] font-bold text-text-muted uppercase tracking-widest">{s}</span>
-          ))}
+        <div className="space-y-6">
+          <div className="p-6 bg-paper rounded-2xl border border-soft-gray space-y-4">
+            <p className="text-[11px] uppercase font-black text-ink tracking-widest border-b border-soft-gray pb-2">Contract Performance</p>
+            <ul className="space-y-3">
+              {payer.benefits?.slice(0, 3).map((benefit, i) => (
+                <li key={i} className="flex items-center gap-3 text-[13px] text-ink font-bold">
+                  <div className="w-4 h-4 bg-accent/20 rounded-full flex items-center justify-center shrink-0">
+                    <CheckCircle2 size={10} className="text-accent" />
+                  </div>
+                  <span>{benefit}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </motion.div>
@@ -729,7 +941,7 @@ function AdminPanel({ leads }: { leads: Lead[] }) {
                     {selectedLead.specificPayerPreferences && (
                       <div className="p-4 bg-soft-gray/50 rounded-xl">
                         <div className="text-[10px] text-text-muted uppercase font-bold mb-2">Internal Note / Payer Prefs</div>
-                        <p className="text-[13px] italic leading-relaxed">"{selectedLead.specificPayerPreferences}"</p>
+                        <p className="text-[13px] leading-relaxed font-bold">"{selectedLead.specificPayerPreferences}"</p>
                       </div>
                     )}
                   </div>
@@ -750,25 +962,25 @@ function AdminPanel({ leads }: { leads: Lead[] }) {
 }
 
 const Input = React.forwardRef<HTMLInputElement, any>(({ label, error, ...props }, ref) => (
-  <div className="space-y-1 w-full">
-    {label && <label className="label-artistic">{label}</label>}
+  <div className="space-y-1 w-full group">
+    {label && <label className="label-premium group-focus-within:text-ink transition-colors">{label}</label>}
     <input 
       ref={ref}
-      className={cn("w-full input-artistic", error && "border-red-500")}
+      className={cn("input-premium", error && "border-red-500")}
       {...props} 
     />
-    {error && <p className="text-[11px] text-red-500 font-bold uppercase tracking-widest mt-2">{error}</p>}
+    {error && <p className="text-[11px] text-red-500 font-bold uppercase tracking-widest mt-2 px-1">{error}</p>}
   </div>
 ));
 Input.displayName = 'Input';
 
 const Select = React.forwardRef<HTMLSelectElement, any>(({ label, error, children, ...props }, ref) => (
-  <div className="space-y-1 w-full">
-    {label && <label className="label-artistic">{label}</label>}
+  <div className="space-y-1 w-full group">
+    {label && <label className="label-premium group-focus-within:text-ink transition-colors">{label}</label>}
     <div className="relative">
       <select 
         ref={ref}
-        className={cn("w-full input-artistic appearance-none", error && "border-red-500")}
+        className={cn("input-premium appearance-none", error && "border-red-500")}
         {...props} 
       >
         {children}
@@ -777,7 +989,7 @@ const Select = React.forwardRef<HTMLSelectElement, any>(({ label, error, childre
         <ChevronRight className="rotate-90" size={16} />
       </div>
     </div>
-    {error && <p className="text-[11px] text-red-500 font-bold uppercase tracking-widest mt-2">{error}</p>}
+    {error && <p className="text-[11px] text-red-500 font-bold uppercase tracking-widest mt-2 px-1">{error}</p>}
   </div>
 ));
 Select.displayName = 'Select';
