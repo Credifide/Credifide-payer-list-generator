@@ -7,6 +7,7 @@ export interface Payer {
   telehealth: boolean;
   matchScore: number;
   reasoning: string;
+  benefits: string[];
 }
 
 export interface LeadFormData {
